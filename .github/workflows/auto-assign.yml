@@ -12,6 +12,7 @@ concurrency:
 
 jobs:
   auto-assign:
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write

@@ -19,7 +19,7 @@ permissions:
 jobs:
   build:
     name: Validate release and build distributions
-    uses: BehindTheMusicTree/github-workflows/.github/workflows/publish-python.yml@18b90bc9c64b9abab0a86e7ea74f65acac93aec1 # v6.6.0
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/publish-python.yml@092fa6c34b270f7170f03bef4993bffbaff01afd # v6.7.2
     with:
       release-tag: ${{ inputs.tag }}
       package-name: audiometa-python
@@ -34,6 +34,7 @@ jobs:
       ref: ${{ github.sha }}
 
   publish:
+    timeout-minutes: 15
     name: Publish wheel and sdist
     runs-on: ubuntu-latest
     needs: [build, test]

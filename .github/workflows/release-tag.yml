@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   release-tag:
-    uses: BehindTheMusicTree/github-workflows/.github/workflows/release-tag.yml@18b90bc9c64b9abab0a86e7ea74f65acac93aec1 # v6.6.0
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/release-tag.yml@092fa6c34b270f7170f03bef4993bffbaff01afd # v6.7.2
     # The reusable workflow declares contents: write for its optional GitHub Release job.
     permissions:
       contents: write
@@ -43,7 +43,7 @@ jobs:
   release-please:
     needs: [release-tag, publish]
     if: ${{ !cancelled() && needs.release-tag.result == 'success' && (needs.release-tag.outputs.tag == '' || needs.publish.result == 'success') }}
-    uses: BehindTheMusicTree/github-workflows/.github/workflows/release-please.yml@18b90bc9c64b9abab0a86e7ea74f65acac93aec1 # v6.6.0
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/release-please.yml@092fa6c34b270f7170f03bef4993bffbaff01afd # v6.7.2
     with:
       app-id: ${{ vars.RELEASE_PR_APP_ID }}
       auto-merge: true

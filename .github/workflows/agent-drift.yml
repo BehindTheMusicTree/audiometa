@@ -8,6 +8,6 @@ concurrency:
 
 jobs:
   agent-drift:
-    uses: BehindTheMusicTree/github-workflows/.github/workflows/agent-drift.yml@18b90bc9c64b9abab0a86e7ea74f65acac93aec1 # v6.6.0
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/agent-drift.yml@092fa6c34b270f7170f03bef4993bffbaff01afd # v6.7.2
     permissions:
       contents: read

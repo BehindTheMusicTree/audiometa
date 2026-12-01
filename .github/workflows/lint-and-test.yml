@@ -26,6 +26,7 @@ jobs:
       pre-commit-command: SKIP_SYSTEM_DEPENDENCY_VERIFICATION=true pre-commit run --all-files --verbose --show-diff-on-failure
 
   classify:
+    timeout-minutes: 50
     name: Select test matrix
     runs-on: ubuntu-24.04
     permissions:
@@ -71,10 +72,11 @@ jobs:
     needs: test
     permissions:
       contents: read
-    uses: BehindTheMusicTree/github-workflows/.github/workflows/coverage.yml@18b90bc9c64b9abab0a86e7ea74f65acac93aec1 # v6.6.0
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/coverage.yml@092fa6c34b270f7170f03bef4993bffbaff01afd # v6.7.2
 
   # Needing coverage gates it too: a failed or skipped coverage job fails the gate when tests are applicable.
   tests-success:
+    timeout-minutes: 50
     name: Tests success
     if: always()
     needs: [classify, test, coverage]
