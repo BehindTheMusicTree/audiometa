@@ -17,7 +17,7 @@ permissions:
 # One run per pushed commit, never cancelled or replaced: release-tag validates only before..after,
 # so a replaced run would leave its bump untagged.
 concurrency:
-  group: release-tag-${{ github.sha }}
+  group: release-tag-${{ inputs.release-commit || github.sha }}
   cancel-in-progress: false
 
 jobs:
