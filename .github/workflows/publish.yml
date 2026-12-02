@@ -31,7 +31,7 @@ jobs:
     uses: ./.github/workflows/test-audio.yml
     with:
       full_matrix: true
-      ref: ${{ github.sha }}
+      ref: ${{ inputs.tag }}
 
   publish:
     timeout-minutes: 15
