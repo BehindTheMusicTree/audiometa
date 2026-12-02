@@ -59,12 +59,6 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
 
-      - name: Cache pytest
-        uses: actions/cache@v4
-        with:
-          path: .pytest_cache
-          key: pytest-${{ runner.os }}-${{ matrix.python-version }}-${{ hashFiles('pyproject.toml') }}-${{ hashFiles('requirements.txt') }}
-
       - name: Run unit tests
         if: runner.os != 'Windows'
         run: pytest -m unit --cov=audiometa --cov-branch --cov-report=xml --cov-report=term
