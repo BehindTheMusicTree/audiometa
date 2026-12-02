@@ -6,6 +6,10 @@ on:
       full_matrix:
         type: boolean
         required: true
+      ref:
+        description: Ref to test, empty for the triggering commit; the release passes its tag
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -24,6 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: ${{ inputs.ref }}
           submodules: true
           persist-credentials: false
 
