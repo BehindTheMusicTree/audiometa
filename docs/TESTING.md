@@ -13,8 +13,8 @@ This document provides comprehensive documentation for the test suite of audiome
 - [Pytest Configuration](#pytest-configuration)
   - [Warning Filtering](#warning-filtering)
 - [Code Coverage](#code-coverage)
-  - [Running Tests with Coverage](#running-tests-with-coverage)
-  - [Running Tests Without Coverage (Default)](#running-tests-without-coverage-default)
+  - [Local Coverage Reports](#local-coverage-reports)
+  - [Running Tests Without Coverage](#running-tests-without-coverage)
   - [Viewing Coverage Reports](#viewing-coverage-reports)
   - [Coverage in CI](#coverage-in-ci)
 - [Test Logic Principles](#test-logic-principles)
@@ -145,33 +145,28 @@ def test_unsupported_field_warning():
 
 ## Code Coverage
 
-Coverage is **not enabled by default** in pytest configuration to keep test runs fast and reduce noise during development. This is a best practice that allows:
+Every `pytest` run measures branch coverage of the `audiometa` package and writes `coverage.xml`, as configured in `pyproject.toml`; CI merges these reports.
 
-- ⚡ **Faster development cycles**: Running individual tests without coverage overhead
-- 🔇 **Less noise**: No coverage output when debugging a single test
-- 📊 **Coverage on demand**: Run coverage when you need it, not every time
+### Local Coverage Reports
 
-### Running Tests with Coverage
-
-To run tests with coverage (recommended before committing or in CI):
+To get a terminal and HTML report and enforce the threshold (recommended before committing):
 
 ```bash
-pytest --cov=audiometa --cov-report=html --cov-report=term-missing --cov-fail-under=80
+pytest --cov-report=html --cov-report=term-missing --cov-fail-under=80
 ```
 
 This will:
 
-- Measure coverage for the `audiometa` package
 - Display coverage summary in the terminal (including missing lines)
 - Generate an HTML report in `htmlcov/` directory
 - Fail if coverage is below 80%
 
-### Running Tests Without Coverage (Default)
+### Running Tests Without Coverage
 
-For faster development cycles, run tests without coverage:
+When debugging a single test:
 
 ```bash
-pytest  # Fast, no coverage overhead
+pytest --no-cov
 ```
 
 ### Viewing Coverage Reports

@@ -336,7 +336,7 @@ Before submitting a Pull Request, ensure the following checks are completed:
 
 **2. Testing Verification**
 
-- ✅ The required `Lint / Pre-commit` and `Tests success` checks pass. See the [test matrix policy](docs/TESTING.md#coverage-in-ci) for how CI selects jobs.
+- ✅ The required `lint / check` and `Tests success` checks pass. See the [test matrix policy](docs/TESTING.md#coverage-in-ci) for how CI selects jobs.
 - ✅ Test coverage meets threshold (CI automatically blocks merge if coverage is below 80%)
 - ✅ Edge cases are handled
 - ✅ Integration with existing features works correctly
