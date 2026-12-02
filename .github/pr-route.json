@@ -1,0 +1,24 @@
+{
+  "skip_files": [
+    "CONTRIBUTING.md",
+    "DEVELOPMENT.md",
+    "SUPPORT.md",
+    "docs/AUDIO_TECHNICAL_INFO_GUIDE.md",
+    "docs/COMMITTING.md",
+    "docs/ERROR_HANDLING_GUIDE.md",
+    "docs/GENRE_HANDLING.md",
+    "docs/LYRICS_SUPPORT.md",
+    "docs/METADATA_FIELD_GUIDE.md",
+    "docs/METADATA_FORMATS.md",
+    "docs/MULTIPLE_VALUES.md",
+    "docs/MUSICBRAINZ_ARTISTID.md",
+    "docs/MUSICBRAINZ_TRACKID.md",
+    "docs/RATING_HANDLING.md",
+    "docs/TESTING.md",
+    "docs/TRACK_AND_DISC_NUMBERS.md",
+    "docs/WRITING_METADATA.md"
+  ],
+  "skip_prefixes": [],
+  "skip_suffixes": [],
+  "build_inputs": []
+}

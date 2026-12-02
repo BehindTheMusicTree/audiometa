@@ -47,19 +47,21 @@
 
    ```toml
    # ✅ Good - Pinned version
-   [project.optional-dependencies]
+   [dependency-groups]
    dev = [
        "ruff==0.15.9",
        "mypy==1.8.0",
    ]
 
    # ❌ Bad - Unpinned version
-   [project.optional-dependencies]
+   [dependency-groups]
    dev = [
        "ruff>=0.15.9",  # Don't use >=
        "mypy",  # Don't omit version
    ]
    ```
+
+   After changing a pin, run `uv lock` and commit `uv.lock`.
 
 ### Version Pinning Rules
 

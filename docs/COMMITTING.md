@@ -21,9 +21,12 @@ This guide explains how to write commit messages for this project. We follow a s
 
 ### Virtual Environment
 
-**IMPORTANT:** Always activate the project's virtual environment (`.venv`) before running git commits. Pre-commit hooks use `language: system` and require the correct Python environment.
+**IMPORTANT:** Always activate the project's virtual environment (`.venv`) before running git commits. The Python pre-commit hooks run the tools locked in `uv.lock` through `uv run --frozen`.
 
 ```bash
+# Synchronize the environment from uv.lock
+uv sync
+
 # Activate virtual environment
 source .venv/bin/activate  # Linux/macOS
 # or
@@ -35,9 +38,8 @@ which python3  # Should point to .venv/bin/python3
 
 **Why this matters:**
 
-- Pre-commit hooks use tools from your active Python environment
-- Without an activated virtual environment, tools may use system-installed versions with incorrect Python interpreters or missing dependencies
-- This can cause pre-commit hooks to fail (e.g., mypy failing due to missing Python 3.12 interpreter)
+- `uv sync` creates `.venv` with the locked tool versions
+- Without an activated virtual environment, commands typed directly may use system-installed versions with incorrect Python interpreters or missing dependencies
 
 ### Pre-commit Hooks
 
@@ -58,10 +60,10 @@ All code must pass pre-commit hooks before committing. These hooks automatically
 
 ```bash
 # Run all hooks on all files
-pre-commit run --all-files
+bash scripts/check.sh lint
 
 # Run hooks on staged files only (default when committing)
-pre-commit run
+uv run --frozen pre-commit run
 ```
 
 **Note:** Ruff handles unused imports/variables (replaces autoflake) and most linting rules (replaces flake8). The trailing-whitespace hook automatically removes trailing whitespace without failing. Ruff-format handles code formatting and EOF newlines automatically.
@@ -69,7 +71,7 @@ pre-commit run
 **If hooks fail:**
 
 1. Fix the issues reported by the hooks
-2. Re-run `pre-commit run --all-files` to verify fixes
+2. Re-run `bash scripts/check.sh lint` to verify fixes
 3. Stage your changes and commit again
 
 ## Commit Message Format

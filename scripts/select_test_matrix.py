@@ -33,12 +33,11 @@ def changed_regular_files(raw_diff: bytes) -> list[str]:
 def select_mode(paths: list[str]) -> str:
     if not paths:
         return "full"
+    # Documentation never widens the matrix; docs-only PRs are skipped earlier by .github/pr-route.json.
     non_docs = [path for path in paths if not DOC_PATH.fullmatch(path)]
-    if not non_docs:
-        return "docs"
-    if not all(path in PORTABLE_HELPERS or UNIT_TEST_PATH.fullmatch(path) for path in non_docs):
-        return "full"
-    return "reduced"
+    if all(path in PORTABLE_HELPERS or UNIT_TEST_PATH.fullmatch(path) for path in non_docs):
+        return "reduced"
+    return "full"
 
 
 def main() -> None:

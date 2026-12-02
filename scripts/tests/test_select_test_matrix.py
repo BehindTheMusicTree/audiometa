@@ -12,12 +12,12 @@ DOC = "docs/TESTING.md"
 @pytest.mark.parametrize(
     ("paths", "mode"),
     [
-        ([DOC, "SUPPORT.md"], "docs"),
+        ([DOC, "SUPPORT.md"], "reduced"),
         ([UNIT_TEST, DOC, HELPER], "reduced"),
         ([DOC, "README.md"], "full"),
         ([UNIT_TEST, "pyproject.toml"], "full"),
         ([HELPER, "scripts/install-system-dependencies-macos.sh"], "full"),
-        ([HELPER, ".github/workflows/lint-and-test.yml"], "full"),
+        ([HELPER, ".github/workflows/ci.yml"], "full"),
         ([HELPER, "audiometa/test/tests/unit/conftest.py"], "full"),
         ([DOC, "docs/demos/tape.md"], "full"),
         ([DOC, "CHANGELOG.md"], "full"),

@@ -1,10 +1,10 @@
 # Pre-commit Hooks
 
-**IMPORTANT**: Always activate the project's virtual environment (`.venv`) before running git commits. Pre-commit hooks use `language: system` and require the correct Python environment. See [Virtual Environment](virtual-environment.md) rules for details.
+**IMPORTANT**: Run `uv sync` before committing. The Python hooks use `language: system` and run their tools through `uv run --frozen`. See [Virtual Environment](virtual-environment.md) rules for details.
 
 All code must pass pre-commit hooks before committing:
 
-- Tool and system dependency versions match their pins (check-tool-versions, verify-system-dependency-versions)
+- Tool and system dependency versions match their pins (`uv.lock`, verify-system-dependency-versions)
 - CHANGELOG.md section order and format (verify-changelog)
 - Basic file checks (pre-commit-hooks: yaml, json, toml, large files, merge conflicts, debug statements, trailing whitespace)
 - Shell scripts (shellcheck, fix-shell-trailing-blank-lines)
@@ -17,7 +17,7 @@ All code must pass pre-commit hooks before committing:
 
 **Note:** Ruff handles unused imports/variables (replaces autoflake) and most linting rules (replaces flake8). The trailing-whitespace hook automatically removes trailing whitespace without failing. Ruff-format handles code formatting and EOF newlines automatically.
 
-Run `pre-commit run --all-files` before committing to ensure all checks pass.
+Run `bash scripts/check.sh lint` before committing to ensure all checks pass.
 
 ## Tool Version Alignment Pattern
 
@@ -25,38 +25,38 @@ Run `pre-commit run --all-files` before committing to ensure all checks pass.
 
 ### Best Practice: Single Source of Truth
 
-1. **Pin tool versions in `pyproject.toml`** (not `>=`):
+1. **Pin tool versions in `pyproject.toml`** (not `>=`), then run `uv lock` and commit `uv.lock`:
 
    ```toml
-   [project.optional-dependencies]
+   [dependency-groups]
    dev = [
        "ruff==0.15.9",     # ✅ Pinned version
-       "mypy==1.8.0",      # ✅ Pinned version
+       "mypy==1.18.2",     # ✅ Pinned version
    ]
    ```
 
-2. **Use local hooks in `.pre-commit-config.yaml`** that reference environment tools:
+2. **Use local hooks in `.pre-commit-config.yaml`** that run the locked tools:
 
    ```yaml
    - repo: local
      hooks:
        - id: ruff-format
-         name: ruff-format
-         entry: ruff format --line-length=120
+         name: ruff format
+         entry: uv run --frozen python -m ruff format --force-exclude
          language: system
          files: ^audiometa/.*\.py$
    ```
 
-3. **CI installs from `pyproject.toml`**:
+3. **CI runs the same entry point**:
    ```yaml
-   - name: Install dependencies
-     run: pip install -e ".[dev]"
+   - name: Check
+     run: bash scripts/check.sh lint
    ```
 
 ### Why This Works
 
-- **Single source of truth**: Versions defined once in `pyproject.toml`
-- **Automatic alignment**: Both CI and pre-commit use the same installed tools
+- **Single source of truth**: Versions pinned in `pyproject.toml` and locked in `uv.lock`
+- **Automatic alignment**: Both CI and pre-commit use the same locked tools
 - **No version drift**: Impossible for environments to diverge
 - **Easier maintenance**: Update version in one place
 
@@ -83,4 +83,4 @@ Only use external pre-commit hooks for:
 - Tools not in your Python dependencies
 - Tools that require special pre-commit integration
 
-For all Python tools installed via pip, use local hooks.
+For all Python tools of the `dev` group, use local hooks.
