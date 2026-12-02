@@ -11,6 +11,6 @@ concurrency:
 
 jobs:
   org-conformance:
-    uses: BehindTheMusicTree/github-workflows/.github/workflows/org-conformance.yml@092fa6c34b270f7170f03bef4993bffbaff01afd # v6.7.2
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/org-conformance.yml@b6b1f3922b06554dceac5fec7e7e5746b9bf7373 # v6.9.0
     permissions:
       contents: read
