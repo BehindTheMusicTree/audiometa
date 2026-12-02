@@ -6,8 +6,6 @@ on:
       full_matrix:
         type: boolean
         required: true
-      ref:
-        type: string
 
 permissions:
   contents: read
@@ -26,7 +24,6 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ inputs.ref }}
           submodules: true
           persist-credentials: false
 
