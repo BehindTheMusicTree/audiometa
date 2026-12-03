@@ -16,10 +16,10 @@ concurrency:
 
 jobs:
   route:
-    uses: BehindTheMusicTree/github-workflows/.github/workflows/pr-route.yml@00092729e18625c0a305c96ec35d0247fdc78868
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/pr-route.yml@b6b1f3922b06554dceac5fec7e7e5746b9bf7373 # v6.9.0
 
   lint:
-    uses: BehindTheMusicTree/github-workflows/.github/workflows/python-check.yml@00092729e18625c0a305c96ec35d0247fdc78868
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/python-check.yml@b6b1f3922b06554dceac5fec7e7e5746b9bf7373 # v6.9.0
     with:
       target: lint
       runs-on: ubuntu-24.04
@@ -38,7 +38,7 @@ jobs:
   pytest:
     needs: [route]
     if: needs.route.outputs.applicable == 'true'
-    uses: BehindTheMusicTree/github-workflows/.github/workflows/python-check.yml@00092729e18625c0a305c96ec35d0247fdc78868
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/python-check.yml@b6b1f3922b06554dceac5fec7e7e5746b9bf7373 # v6.9.0
     with:
       target: test
       coverage-artifact: coverage-pytest
@@ -98,7 +98,7 @@ jobs:
   coverage:
     needs: [route, pytest, audio-tests]
     if: needs.route.outputs.applicable == 'true'
-    uses: BehindTheMusicTree/github-workflows/.github/workflows/coverage.yml@00092729e18625c0a305c96ec35d0247fdc78868
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/coverage.yml@b6b1f3922b06554dceac5fec7e7e5746b9bf7373 # v6.9.0
 
   tests-success:
     name: Tests success
