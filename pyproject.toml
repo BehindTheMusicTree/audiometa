@@ -35,7 +35,7 @@ audiometa = "audiometa.cli:main"
 
 [project.optional-dependencies]
 yaml = [
-    "PyYAML==6.0",
+    "PyYAML==6.0.3",
 ]
 
 [dependency-groups]
