@@ -1,6 +1,6 @@
 # Changes here will be overwritten by Copier; do not edit manually.
-_commit: v5.1.0
+_commit: v6.0.1
 _src_path: gh:BehindTheMusicTree/python-project-standards
+agent_guidance: false
 package_name: audiometa
-reusable_lint: false
-test_workflow: false
+uv_sync_args: ''

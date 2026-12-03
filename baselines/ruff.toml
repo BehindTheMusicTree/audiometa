@@ -1,4 +1,6 @@
-# Ruff baseline (managed by copier; see .copier-answers.yml). Per-file ignores stay in pyproject.toml [tool.ruff.lint].
+# Organization Ruff baseline, managed by Copier (see .copier-answers.yml).
+# Local edits are kept and 3-way merged on `copier update`.
+# Optional per-repo ignores: use pyproject.toml [tool.ruff] overlay (see migration guide).
 
 line-length = 120
 target-version = "py312"

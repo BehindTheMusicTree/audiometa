@@ -16,6 +16,7 @@ env/
 
 # Test coverage
 .coverage
+coverage.xml
 .pytest_cache/
 htmlcov/
 

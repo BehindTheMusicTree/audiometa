@@ -8,30 +8,31 @@ AudioMeta Python is a library and CLI (`audiometa`) for reading, writing, and de
 
 ### Virtual environment
 
-Always activate before running any command:
+`uv sync` creates `.venv` from `uv.lock`; activate it before running any command:
 
 ```bash
+uv sync
 source .venv/bin/activate
 ```
 
 Before every commit, run full hooks with:
 
 ```bash
-pre-commit run --all-files
+bash scripts/check.sh lint
 ```
 
 ### System dependencies
 
 The `flac` apt package (CLI tools) is separate from `libflac12t64` (library). The install script (`scripts/install-system-dependencies-ubuntu.sh`) may install only the library; verify `flac` and `metaflac` are on PATH after running it. If missing, install explicitly: `sudo apt-get install -y flac`.
 
-Pre-commit hooks require `shellcheck` and `pwsh` (PowerShell). These are installed via the `lint` category: `bash scripts/install-system-dependencies-ubuntu.sh lint`. If you only need Python linting, run `ruff`, `mypy`, and `isort` directly instead of `pre-commit run --all-files`.
+Pre-commit hooks require `shellcheck` and `pwsh` (PowerShell). These are installed via the `lint` category: `bash scripts/install-system-dependencies-ubuntu.sh lint`. If you only need Python linting, run `ruff` and `mypy` directly instead of `bash scripts/check.sh lint`.
 
 ### Key commands
 
 See `CONTRIBUTING.md` for full details. Quick reference:
 
-- **Lint**: `ruff check audiometa/` / `mypy --follow-imports=normal audiometa/ --exclude audiometa/test/` / `isort --check-only --profile black --line-length=120 audiometa/`
-- **Test**: `pytest` (complete suite) / `pytest -m unit` / `pytest -m integration` / `pytest -m e2e`
+- **Lint**: `bash scripts/check.sh lint` / `ruff check audiometa/` / `mypy`
+- **Test**: `bash scripts/check.sh test` / `pytest` (complete suite) / `pytest -m unit` / `pytest -m integration` / `pytest -m e2e`
 - **CLI**: `audiometa read <file>` / `audiometa write <file> --title "..." --artist "..."` / `audiometa delete <file>`
 
 ### Changelog
@@ -48,7 +49,7 @@ Demos are generated with [VHS](https://github.com/charmbracelet/vhs) from `.tape
 
 ### Gotchas
 
-- `python3.12-venv` must be installed (`sudo apt-get install -y python3.12-venv`) before creating `.venv`.
+- [uv](https://docs.astral.sh/uv/) is required: it creates `.venv` and installs the locked dependencies.
 - `core.hooksPath` git config may block `pre-commit install`; unset it first: `git config --unset-all core.hooksPath`.
 - Test audio files in `audiometa/test/assets/` are generated via `create_test_files.py`, not checked in as binaries.
 - `numpy==2.3.4` is a dev dependency (for `soundfile` test file generation); it is not a production dependency.

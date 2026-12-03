@@ -6,6 +6,10 @@ on:
       full_matrix:
         type: boolean
         required: true
+      skip_pytest_cell:
+        description: Skip ubuntu-24.04 / py3.13 when the `pytest` job of ci.yml already covers it.
+        type: boolean
+        default: false
       ref:
         description: Ref to test, empty for the triggering commit; the release passes its tag
         type: string
@@ -24,7 +28,7 @@ jobs:
       matrix:
         os: [ubuntu-24.04, macos-15, windows-2022]
         python-version: ["3.12", "3.13", "3.14"]
-        exclude: ${{ fromJSON(inputs.full_matrix && '[]' || '[{"os":"macos-15","python-version":"3.12"},{"os":"macos-15","python-version":"3.14"},{"os":"windows-2022","python-version":"3.12"},{"os":"windows-2022","python-version":"3.13"}]') }}
+        exclude: ${{ fromJSON(inputs.full_matrix && (inputs.skip_pytest_cell && '[{"os":"ubuntu-24.04","python-version":"3.13"}]' || '[]') || (inputs.skip_pytest_cell && '[{"os":"ubuntu-24.04","python-version":"3.13"},{"os":"macos-15","python-version":"3.12"},{"os":"macos-15","python-version":"3.14"},{"os":"windows-2022","python-version":"3.12"},{"os":"windows-2022","python-version":"3.13"}]' || '[{"os":"macos-15","python-version":"3.12"},{"os":"macos-15","python-version":"3.14"},{"os":"windows-2022","python-version":"3.12"},{"os":"windows-2022","python-version":"3.13"}]')) }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -32,10 +36,10 @@ jobs:
           submodules: true
           persist-credentials: false
 
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v6
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
         with:
           python-version: ${{ matrix.python-version }}
+          enable-cache: true
 
       - name: Pre-install (Ubuntu)
         if: runner.os == 'Linux'
@@ -55,21 +59,14 @@ jobs:
         shell: pwsh
         run: .\scripts\install-system-dependencies-windows.ps1 -SkipLint
 
-      - name: Install dependencies
+      - name: Check
+        shell: bash
+        env:
+          # Windows runs the e2e tests only.
+          PYTEST_ADDOPTS: ${{ runner.os == 'Windows' && '-m e2e' || '' }}
         run: |
-          python -m pip install --upgrade pip
-          pip install -e ".[dev]"
-
-      - name: Run unit tests
-        if: runner.os != 'Windows'
-        run: pytest -m unit --cov=audiometa --cov-branch --cov-report=xml --cov-report=term
-
-      - name: Run integration tests
-        if: runner.os != 'Windows'
-        run: pytest -m integration --cov=audiometa --cov-branch --cov-report=xml --cov-report=term --cov-append
-
-      - name: Run e2e tests
-        run: pytest -m e2e --cov=audiometa --cov-branch --cov-report=xml --cov-report=term --cov-append
+          uv sync --locked
+          bash scripts/check.sh test
 
       - name: Upload coverage report
         uses: actions/upload-artifact@v5

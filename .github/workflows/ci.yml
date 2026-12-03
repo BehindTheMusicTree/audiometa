@@ -1,0 +1,113 @@
+# Managed by Copier: `copier update` bumps the pins and merges upstream changes with local edits.
+# Add repo-specific jobs in this file: `Tests success` only aggregates the jobs listed in its `needs`.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  route:
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/pr-route.yml@00092729e18625c0a305c96ec35d0247fdc78868
+
+  lint:
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/python-check.yml@00092729e18625c0a305c96ec35d0247fdc78868
+    with:
+      target: lint
+      runs-on: ubuntu-24.04
+      python-version: "3.13"
+      timeout-minutes: 20
+      # pwsh and shellcheck for the PowerShell and shell hooks; the apt sources pin noble.
+      pre-install-command: |
+        echo 'deb http://archive.ubuntu.com/ubuntu noble main universe' | sudo tee /etc/apt/sources.list
+        echo 'deb http://archive.ubuntu.com/ubuntu noble-updates main universe' | sudo tee -a /etc/apt/sources.list
+        echo 'deb http://security.ubuntu.com/ubuntu noble-security main universe' | sudo tee -a /etc/apt/sources.list
+        sudo apt-get update -qq
+        bash scripts/install-system-dependencies-ubuntu.sh lint
+      env: |
+        SKIP_SYSTEM_DEPENDENCY_VERIFICATION=true
+
+  pytest:
+    needs: [route]
+    if: needs.route.outputs.applicable == 'true'
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/python-check.yml@00092729e18625c0a305c96ec35d0247fdc78868
+    with:
+      target: test
+      coverage-artifact: coverage-pytest
+      runs-on: ubuntu-24.04
+      python-version: "3.13"
+      timeout-minutes: 30
+      # python-check.yml checks out without submodules; the fixtures submodule is public.
+      pre-install-command: |
+        git submodule update --init --depth 1 audiometa/test/assets/shared
+        echo 'deb http://archive.ubuntu.com/ubuntu noble main universe' | sudo tee /etc/apt/sources.list
+        echo 'deb http://archive.ubuntu.com/ubuntu noble-updates main universe' | sudo tee -a /etc/apt/sources.list
+        echo 'deb http://security.ubuntu.com/ubuntu noble-security main universe' | sudo tee -a /etc/apt/sources.list
+        sudo apt-get update -qq
+        bash scripts/install-system-dependencies-ubuntu.sh
+
+  # Repo-specific jobs go here, with the same `needs` and `if` as pytest.
+  classify:
+    name: Select test matrix
+    needs: [route]
+    if: needs.route.outputs.applicable == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.select.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Classify changes using the base revision's rules
+        id: select
+        shell: bash
+        run: |
+          selector_dir=$(mktemp -d)
+          trap 'rm -rf "$selector_dir"' EXIT
+          if git archive HEAD^1 scripts/select_test_matrix.py scripts/changelog.py | tar -x -C "$selector_dir" &&
+             mode=$(python3 "$selector_dir/scripts/select_test_matrix.py"); then
+            case "$mode" in
+              reduced|full) ;;
+              docs) mode=reduced ;; # base revision still has the former docs mode
+              *) exit 1 ;;
+            esac
+          else
+            mode=full
+          fi
+          printf 'mode=%s\n' "$mode" >> "$GITHUB_OUTPUT"
+
+  audio-tests:
+    name: Audio tests
+    needs: [route, classify]
+    if: needs.route.outputs.applicable == 'true'
+    uses: ./.github/workflows/test-audio.yml
+    with:
+      full_matrix: ${{ needs.classify.outputs.mode == 'full' }}
+      skip_pytest_cell: true
+
+  coverage:
+    needs: [route, pytest, audio-tests]
+    if: needs.route.outputs.applicable == 'true'
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/coverage.yml@00092729e18625c0a305c96ec35d0247fdc78868
+
+  tests-success:
+    name: Tests success
+    if: always()
+    needs: [route, pytest, classify, audio-tests, coverage]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -e --arg scope route '.[$scope] as $s | del(.[$scope]) as $rest | $s.result == "success" and ($rest | length) > 0 and (if $s.outputs.applicable == "true" then all($rest[]; .result == "success") elif $s.outputs.applicable == "false" then all($rest[]; .result == "skipped") else false end)' <<<"$NEEDS"

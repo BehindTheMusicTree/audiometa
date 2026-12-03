@@ -1,0 +1,2 @@
+# Windows runners check out with autocrlf; bash rejects CRLF scripts.
+*.sh text eol=lf

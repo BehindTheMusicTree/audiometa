@@ -13,8 +13,8 @@ This document provides comprehensive documentation for the test suite of audiome
 - [Pytest Configuration](#pytest-configuration)
   - [Warning Filtering](#warning-filtering)
 - [Code Coverage](#code-coverage)
-  - [Running Tests with Coverage](#running-tests-with-coverage)
-  - [Running Tests Without Coverage (Default)](#running-tests-without-coverage-default)
+  - [Local Coverage Reports](#local-coverage-reports)
+  - [Running Tests Without Coverage](#running-tests-without-coverage)
   - [Viewing Coverage Reports](#viewing-coverage-reports)
   - [Coverage in CI](#coverage-in-ci)
 - [Test Logic Principles](#test-logic-principles)
@@ -145,33 +145,28 @@ def test_unsupported_field_warning():
 
 ## Code Coverage
 
-Coverage is **not enabled by default** in pytest configuration to keep test runs fast and reduce noise during development. This is a best practice that allows:
+Every `pytest` run measures branch coverage of the `audiometa` package and writes `coverage.xml`, as configured in `pyproject.toml`; CI merges these reports.
 
-- ⚡ **Faster development cycles**: Running individual tests without coverage overhead
-- 🔇 **Less noise**: No coverage output when debugging a single test
-- 📊 **Coverage on demand**: Run coverage when you need it, not every time
+### Local Coverage Reports
 
-### Running Tests with Coverage
-
-To run tests with coverage (recommended before committing or in CI):
+To get a terminal and HTML report and enforce the threshold (recommended before committing):
 
 ```bash
-pytest --cov=audiometa --cov-report=html --cov-report=term-missing --cov-fail-under=80
+pytest --cov-report=html --cov-report=term-missing --cov-fail-under=80
 ```
 
 This will:
 
-- Measure coverage for the `audiometa` package
 - Display coverage summary in the terminal (including missing lines)
 - Generate an HTML report in `htmlcov/` directory
 - Fail if coverage is below 80%
 
-### Running Tests Without Coverage (Default)
+### Running Tests Without Coverage
 
-For faster development cycles, run tests without coverage:
+When debugging a single test:
 
 ```bash
-pytest  # Fast, no coverage overhead
+pytest --no-cov
 ```
 
 ### Viewing Coverage Reports
@@ -185,15 +180,15 @@ open htmlcov/index.html  # macOS
 
 ### Coverage in CI
 
-Coverage is enforced in CI via **`coverage report --fail-under=80`** after marker runs in the [shared audio test workflow](../.github/workflows/test-audio.yml).
+Coverage reports from the `pytest` job and the [shared audio test workflow](../.github/workflows/test-audio.yml) are merged and enforced by the `coverage` job of [`ci.yml`](../.github/workflows/ci.yml).
 
-**CI test execution:** CI runs tests separately by marker (`unit`, `integration`, `e2e`) with coverage. The **80%** threshold applies to the combined total on Linux and macOS (Windows runs **e2e** only in the matrix).
+**CI test execution:** every cell runs `bash scripts/check.sh test`, which is the whole suite on Linux and macOS and the **e2e** tests only on Windows. Ubuntu 24.04 / Python 3.13 is the `pytest` job; the other cells are the audio test matrix.
 
-**PR test matrix:** The [Lint and Test workflow](../.github/workflows/lint-and-test.yml) always runs lint and reports the required `Tests success` check.
+**PR test matrix:** The [CI workflow](../.github/workflows/ci.yml) always runs lint (`lint / check`) and reports the required `Tests success` check. [`.github/pr-route.json`](../.github/pr-route.json) lists the documentation files that need no tests.
 
-- **Zero audio jobs** for edits confined to existing Markdown files directly in `docs/` or to `CONTRIBUTING.md`, `DEVELOPMENT.md`, or `SUPPORT.md`.
-- **Five audio jobs** for edits to existing `test_*.py` files in the unit suite or to `disc_number_read.py`, `id3v1_genre_code_map.py`, or `raw_metadata_sanitizer.py` in `audiometa/utils/`. These edits can include the docs above. Changes to `CHANGELOG.md` use the full matrix. CI runs Python 3.12–3.14 on Ubuntu, 3.13 on macOS, and 3.14 on Windows.
-- **Nine audio jobs** for other changes or when CI cannot classify the PR. The full matrix runs Python 3.12–3.14 on Ubuntu 24.04, macOS 15, and Windows Server 2022.
+- **No test job** for changes confined to the files listed in `.github/pr-route.json`.
+- **Five test jobs** for edits to existing `test_*.py` files in the unit suite or to `disc_number_read.py`, `id3v1_genre_code_map.py`, or `raw_metadata_sanitizer.py` in `audiometa/utils/`. These edits can include existing Markdown files directly in `docs/`, `CONTRIBUTING.md`, `DEVELOPMENT.md`, or `SUPPORT.md`. Changes to `CHANGELOG.md` use the full matrix. CI runs Python 3.12–3.14 on Ubuntu, 3.13 on macOS, and 3.14 on Windows.
+- **Nine test jobs** for other changes or when CI cannot classify the PR. The full matrix runs Python 3.12–3.14 on Ubuntu 24.04, macOS 15, and Windows Server 2022.
 
 If the matrix selection job itself fails or produces an invalid result, `Tests success` fails and blocks merging.
 

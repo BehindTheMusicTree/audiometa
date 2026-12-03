@@ -131,21 +131,22 @@ Ensure you're using:
 
 **Note:** While the library itself supports Python 3.12+, the development environment works with Python 3.12, 3.13, or 3.14:
 
-- Pre-commit hooks use Python from your activated virtual environment (`language: system`)
+- Pre-commit hooks run their Python tools through `uv run --frozen`
 - Mypy 1.18.2 runs on Python 3.12, 3.13, or 3.14 and is configured to type-check against Python 3.12 syntax (ensures code is compatible with the minimum supported version)
   - **Why Python 3.12 for mypy?** Setting `python_version = "3.12"` in `pyproject.toml` ensures type-checking validates code against the minimum supported Python version. This prevents accidentally using Python 3.13/3.14-only type features that would break compatibility with Python 3.12. While Python 3.14 is backward compatible and doesn't introduce breaking type system changes, this configuration ensures the codebase remains compatible with all supported versions. If Python 3.14-specific type features are needed in the future, `python_version` can be updated accordingly.
 - Ruff is configured with `target-version = "py312"` for the same compatibility reasons
 - All hooks work with Python 3.12, 3.13, or 3.14
 - **Python 3.14**: Fully supported. No special installation steps are needed.
 
-- Virtual environment with dependencies:
+- [uv](https://docs.astral.sh/uv/), which creates the virtual environment with the locked dependencies:
 
   ```bash
-  python -m venv .venv
+  uv sync
   source .venv/bin/activate  # (Linux/macOS)
   .venv\Scripts\activate     # (Windows)
-  pip install -e ".[dev]"
   ```
+
+  `bash scripts/check.sh` runs the same validation as CI (`lint` or `test` runs one half).
 
 - **Node.js dependencies** (for git worktree scripts):
 
@@ -280,12 +281,12 @@ pytest --cov=audiometa --cov-report=html --cov-report=term-missing --cov-fail-un
 
 We follow a structured commit format inspired by [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
 
-**IMPORTANT:** Always activate the project's virtual environment (`.venv`) before committing. Pre-commit hooks require the correct Python environment.
+**IMPORTANT:** Always activate the project's virtual environment (`.venv`) before committing. Run `uv sync` first so the hooks find the locked tools.
 
 **Quick reference:**
 
 - Format: `<type>(<scope>): <summary>`
-- Run pre-commit hooks: `pre-commit run --all-files`
+- Run pre-commit hooks: `bash scripts/check.sh lint`
 - Activate virtual environment: `source .venv/bin/activate` (Linux/macOS) or `.venv\Scripts\activate` (Windows)
 
 **For comprehensive commit message guidelines**, including format details, commit types, scopes, examples, and pre-commit hook information, see [`docs/COMMITTING.md`](docs/COMMITTING.md).
@@ -299,7 +300,7 @@ Before submitting a Pull Request, ensure the following checks are completed:
 **1. Code Quality**
 
 - ✅ Follow [Code Quality](DEVELOPMENT.md#code-quality) standards in DEVELOPMENT.md
-- ✅ Run pre-commit hooks: `pre-commit run --all-files` (includes linting, formatting, type checking, assert statement check, debug statement detection, etc.)
+- ✅ Run pre-commit hooks: `bash scripts/check.sh lint` (includes linting, formatting, type checking, assert statement check, debug statement detection, etc.)
 
 **2. Tests**
 
@@ -335,7 +336,7 @@ Before submitting a Pull Request, ensure the following checks are completed:
 
 **2. Testing Verification**
 
-- ✅ The required `Lint / Pre-commit` and `Tests success` checks pass. See the [test matrix policy](docs/TESTING.md#coverage-in-ci) for how CI selects jobs.
+- ✅ The required `lint / check` and `Tests success` checks pass. See the [test matrix policy](docs/TESTING.md#coverage-in-ci) for how CI selects jobs.
 - ✅ Test coverage meets threshold (CI automatically blocks merge if coverage is below 80%)
 - ✅ Edge cases are handled
 - ✅ Integration with existing features works correctly
@@ -365,7 +366,7 @@ Before submitting a Pull Request, ensure the following checks are completed:
 
 ```bash
 # Run all checks at once
-pre-commit run --all-files && \
+bash scripts/check.sh lint && \
 pytest --cov=audiometa --cov-report=term-missing --cov-fail-under=80
 ```
 
