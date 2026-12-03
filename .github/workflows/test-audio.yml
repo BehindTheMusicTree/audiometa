@@ -10,6 +10,10 @@ on:
         description: Skip ubuntu-24.04 / py3.13 when the `pytest` job of ci.yml already covers it.
         type: boolean
         default: false
+      ref:
+        description: Ref to test, empty for the triggering commit; the release passes its tag
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -28,6 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: ${{ inputs.ref }}
           submodules: true
           persist-credentials: false
 
