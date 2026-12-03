@@ -31,6 +31,8 @@ jobs:
     uses: ./.github/workflows/test-audio.yml
     with:
       full_matrix: true
+      # A recovery dispatch runs on the head of main, not on the released commit.
+      ref: refs/tags/${{ inputs.tag }}
 
   publish:
     timeout-minutes: 15
