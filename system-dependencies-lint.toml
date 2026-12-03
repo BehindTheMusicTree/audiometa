@@ -22,7 +22,7 @@ shellcheck = "0.9.0"  # ShellCheck - pinned version for reproducibility
 [macos]
 powershell = "latest"  # PowerShell Core - version managed by Homebrew
                       # Exception: Uses "latest" due to complex version management across platforms
-shellcheck = "0.11.0"  # ShellCheck - pinned version for reproducibility
+shellcheck = "0.12.0"  # ShellCheck - pinned version for reproducibility
                        # Homebrew typically installs latest stable version
                        # Update this version when Homebrew updates shellcheck
 
