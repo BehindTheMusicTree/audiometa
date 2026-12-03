@@ -9,6 +9,13 @@ Release Please generates release notes from conventional PR titles. See the
 [archived development notes](https://github.com/BehindTheMusicTree/audiometa/blob/b82d997c1c1c12b4ab0c106377de79f9d1bd6c47/CHANGELOG.md#unreleased)
 for changes recorded before the migration.
 
+## [1.4.8](https://github.com/BehindTheMusicTree/audiometa/compare/v1.4.7...v1.4.8) (2026-12-03)
+
+
+### Bug Fixes
+
+* **ci:** pin macOS shellcheck to 0.12.0 ([#143](https://github.com/BehindTheMusicTree/audiometa/issues/143)) ([9f91c78](https://github.com/BehindTheMusicTree/audiometa/commit/9f91c7839e8db72514d98278cc14ea6f565a8df4))
+
 ## [1.4.7](https://github.com/BehindTheMusicTree/audiometa/compare/v1.4.6...v1.4.7) (2026-11-25)
 
 
