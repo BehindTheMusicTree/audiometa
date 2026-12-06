@@ -39,10 +39,6 @@ See `CONTRIBUTING.md` for full details. Quick reference:
 
 Release Please builds the changelog from conventional PR titles. Use `feat:` for new functionality and `fix:` for bug fixes, and describe user-visible effects in the title. See [DEVELOPMENT.md — Changelog](DEVELOPMENT.md#changelog). After a substantive edit to `CHANGELOG.md`, run `python scripts/verify_changelog.py`.
 
-### Pull request descriptions
-
-When asked for a PR description, write it to **`.github/pr_descriptions/PR_DESCRIPTION_<TOPIC>.md`** (gitignored); do not rely on chat-only text. See `.agents/rules/pr-descriptions.md` and use the organization-wide PR template (`BehindTheMusicTree/.github`) for sections.
-
 ### Demo videos
 
 Demos are generated with [VHS](https://github.com/charmbracelet/vhs) from `.tape` files. See `VHS_DEMO_README.md` and `DEMO_INSTALLATION.md` for full instructions. Quick path: install deps (macOS) with `bash scripts/install-demo-dependencies-macos.sh`, activate venv, then run `vhs <path/to/tape>.tape` (e.g. `vhs audiometa_demo.tape` or `vhs docs/demos/tapes/get_full_metadata.tape`). When editing tapes or demo workflow, follow `.agents/rules/demo-videos.md`; for authoring .tape content for social media demos, follow `.agents/rules/demo-tape-authoring.md`.
@@ -56,7 +52,7 @@ Demos are generated with [VHS](https://github.com/charmbracelet/vhs) from `.tape
 
 ## Task-specific guidance
 
-For substantive changes read `.agents/rules/changelog-alignment.md`. For changes to changelogs read `.agents/rules/changelog.md`; for PR work read `.agents/rules/pr-descriptions.md`, `.agents/rules/pr-naming.md`, `.agents/rules/git-workflow.md`, and `.agents/rules/commit-messages.md`. For bug reports read `.agents/rules/github-bug-reports.md`; for feature requests read `.agents/rules/github-feature-requests.md`; for social posts read `.agents/rules/mastodon-posts.md`. For dependency changes read `.agents/rules/dependency-pinning.md`. For test work read `.agents/rules/testing.md` and `.agents/rules/testing-parametrize.md`. Before Python changes consult `pyproject.toml`, `.pre-commit-config.yaml`, `DEVELOPMENT.md`, `.agents/rules/python-style.md`, `.agents/rules/code-style.md`, and `.agents/rules/file-organization.md`. Before commits read `.agents/rules/pre-commit.md` and `.agents/rules/virtual-environment.md`.
+For substantive changes read `.agents/rules/changelog-alignment.md`. For changes to changelogs read `.agents/rules/changelog.md`; for PR work read `.agents/rules/pr-naming.md`, `.agents/rules/git-workflow.md`, and `.agents/rules/commit-messages.md`. For bug reports read `.agents/rules/github-bug-reports.md`; for feature requests read `.agents/rules/github-feature-requests.md`; for social posts read `.agents/rules/mastodon-posts.md`. For dependency changes read `.agents/rules/dependency-pinning.md`. For test work read `.agents/rules/testing.md` and `.agents/rules/testing-parametrize.md`. Before Python changes consult `pyproject.toml`, `.pre-commit-config.yaml`, `DEVELOPMENT.md`, `.agents/rules/python-style.md`, `.agents/rules/code-style.md`, and `.agents/rules/file-organization.md`. Before commits read `.agents/rules/pre-commit.md` and `.agents/rules/virtual-environment.md`.
 
 Before working on `**/*.tape` or `docs/demos/**`, read `.agents/rules/demo-tape-authoring.md`.
 Before working on `**/*.tape`, `**/demo*.py`, `**/VHS*.md`, `**/DEMO*.md`, or `docs/demos/**`, read `.agents/rules/demo-videos.md`.
