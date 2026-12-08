@@ -353,7 +353,7 @@ install_homebrew_package "mediainfo" "media-info" "${PINNED_MEDIAINFO}" "/usr/lo
 install_homebrew_package "id3v2" "id3v2" "${PINNED_ID3V2}" "/usr/local/bin/id3v2"
 install_homebrew_package "bwfmetaedit" "bwfmetaedit" "${PINNED_BWFMETAEDIT}" "/usr/local/bin/bwfmetaedit"
 
-# Install exiftool via Homebrew on macOS (13.55; exiftool.org may not offer older tarballs)
+# Install exiftool via Homebrew on macOS (13.66; exiftool.org may not offer older tarballs)
 install_homebrew_package "exiftool" "exiftool" "${PINNED_EXIFTOOL}" "/usr/local/bin/exiftool"
 
 # Install libsndfile (required by soundfile Python package)
