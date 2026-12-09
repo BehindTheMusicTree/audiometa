@@ -9,6 +9,13 @@ Release Please generates release notes from conventional PR titles. See the
 [archived development notes](https://github.com/BehindTheMusicTree/audiometa/blob/b82d997c1c1c12b4ab0c106377de79f9d1bd6c47/CHANGELOG.md#unreleased)
 for changes recorded before the migration.
 
+## [1.4.10](https://github.com/BehindTheMusicTree/audiometa/compare/v1.4.9...v1.4.10) (2026-12-09)
+
+
+### Bug Fixes
+
+* **ci:** install the pinned ExifTool from its archive on macOS ([#148](https://github.com/BehindTheMusicTree/audiometa/issues/148)) ([659b762](https://github.com/BehindTheMusicTree/audiometa/commit/659b762a8a35ce372762bc797b1c13a608a5b861))
+
 ## [1.4.9](https://github.com/BehindTheMusicTree/audiometa/compare/v1.4.8...v1.4.9) (2026-12-09)
 
 
