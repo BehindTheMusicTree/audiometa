@@ -9,6 +9,13 @@ Release Please generates release notes from conventional PR titles. See the
 [archived development notes](https://github.com/BehindTheMusicTree/audiometa/blob/b82d997c1c1c12b4ab0c106377de79f9d1bd6c47/CHANGELOG.md#unreleased)
 for changes recorded before the migration.
 
+## [1.4.9](https://github.com/BehindTheMusicTree/audiometa/compare/v1.4.8...v1.4.9) (2026-12-09)
+
+
+### Documentation
+
+* **pr:** remove the repository-specific draft location ([#145](https://github.com/BehindTheMusicTree/audiometa/issues/145)) ([cb4583f](https://github.com/BehindTheMusicTree/audiometa/commit/cb4583ffd49ffedcfb55d019316f01788685b867))
+
 ## [1.4.8](https://github.com/BehindTheMusicTree/audiometa/compare/v1.4.7...v1.4.8) (2026-12-03)
 
 
