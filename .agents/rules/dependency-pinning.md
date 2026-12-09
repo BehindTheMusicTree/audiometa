@@ -79,6 +79,11 @@ For system dependencies that must be downloaded from external sources (e.g., `bw
 # ✅ Good - Structured format with pinned version
 exiftool = { source = "exiftool_org", pinned_version = "13.10" }
 
+# ✅ Good - Archive source with SHA-256 (macOS: exiftool.org drops old releases)
+exiftool = { source = "sourceforge", pinned_version = "13.66", sha256 = "<64-hex SHA-256 of the archive>" }
+
+# Archive sources must declare `sha256`; installers verify it and fail on mismatch.
+
 # ❌ Bad - Using "latest"
 exiftool = { source = "exiftool_org", pinned_version = "latest" }
 ```
