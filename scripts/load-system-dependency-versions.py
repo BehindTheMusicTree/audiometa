@@ -97,6 +97,14 @@ def get_version_value(os_config, tool):
     return None
 
 
+def get_checksum_value(os_config, tool):
+    """Extract the archive SHA-256 from a structured pin, if it declares one."""
+    version_value = os_config.get(tool)
+    if isinstance(version_value, dict):
+        return version_value.get("sha256")
+    return None
+
+
 def get_prod_versions(config, os_type):
     """Get production dependency versions for the specified OS."""
     if os_type not in config:
@@ -177,6 +185,9 @@ def output_bash(config, category="test-only"):
     for tool, version in versions.items():
         var_name = f"PINNED_{tool.upper().replace('-', '_')}"
         sys.stdout.write(f'export {var_name}="{version}"  # {os_type}\n')
+        checksum = get_checksum_value(config[os_type], tool)
+        if checksum:
+            sys.stdout.write(f'export {var_name}_SHA256="{checksum}"  # {os_type}\n')
 
 
 def output_powershell(config, category="test-only"):

@@ -16,7 +16,7 @@ fi
 eval "$VERSION_OUTPUT"
 
 # Verify versions were loaded
-if [ -z "$PINNED_FFMPEG" ] || [ -z "$PINNED_FLAC" ] || [ -z "$PINNED_MEDIAINFO" ] || [ -z "$PINNED_ID3V2" ] || [ -z "$PINNED_BWFMETAEDIT" ] || [ -z "$PINNED_EXIFTOOL" ] || [ -z "$PINNED_LIBSNDFILE" ]; then
+if [ -z "$PINNED_FFMPEG" ] || [ -z "$PINNED_FLAC" ] || [ -z "$PINNED_MEDIAINFO" ] || [ -z "$PINNED_ID3V2" ] || [ -z "$PINNED_BWFMETAEDIT" ] || [ -z "$PINNED_EXIFTOOL" ] || [ -z "$PINNED_EXIFTOOL_SHA256" ] || [ -z "$PINNED_LIBSNDFILE" ]; then
   echo "ERROR: Failed to load all required versions from system-dependencies-*.toml files"
   echo "Loaded versions:"
   echo "  PINNED_FFMPEG=${PINNED_FFMPEG:-NOT SET}"
@@ -25,6 +25,7 @@ if [ -z "$PINNED_FFMPEG" ] || [ -z "$PINNED_FLAC" ] || [ -z "$PINNED_MEDIAINFO" 
   echo "  PINNED_ID3V2=${PINNED_ID3V2:-NOT SET}"
   echo "  PINNED_BWFMETAEDIT=${PINNED_BWFMETAEDIT:-NOT SET}"
   echo "  PINNED_EXIFTOOL=${PINNED_EXIFTOOL:-NOT SET}"
+  echo "  PINNED_EXIFTOOL_SHA256=${PINNED_EXIFTOOL_SHA256:-NOT SET}"
   echo "  PINNED_LIBSNDFILE=${PINNED_LIBSNDFILE:-NOT SET}"
   exit 1
 fi
@@ -262,9 +263,15 @@ install_ffmpeg() {
   echo "  ffmpeg ${pinned_version} installed successfully"
 }
 
-# Function to install exiftool from exiftool.org (to match Windows version)
+# Function to install exiftool from the SourceForge archive: exiftool.org drops old releases and Homebrew only serves the latest
 install_exiftool() {
   local pinned_version="$1"
+  local pinned_sha256="$2"
+
+  if [ -z "$pinned_sha256" ]; then
+    echo "ERROR: PINNED_EXIFTOOL_SHA256 is not set; the exiftool pin must declare sha256."
+    exit 1
+  fi
 
   echo "Installing exiftool (pinned version ${pinned_version})..."
 
@@ -285,15 +292,20 @@ install_exiftool() {
     fi
   fi
 
-  # Download and install from exiftool.org
   local temp_dir=$(mktemp -d)
-  local download_url="https://exiftool.org/Image-ExifTool-${pinned_version}.tar.gz"
+  local download_url="https://downloads.sourceforge.net/project/exiftool/Image-ExifTool-${pinned_version}.tar.gz"
 
-  echo "  Downloading ExifTool ${pinned_version} from exiftool.org..."
+  echo "  Downloading ExifTool ${pinned_version} from SourceForge..."
   if ! curl -L -f -s -o "${temp_dir}/exiftool.tar.gz" "$download_url"; then
     echo "ERROR: Failed to download exiftool version ${pinned_version}"
     echo "URL attempted: $download_url"
-    echo "Check available versions at: https://exiftool.org/"
+    rm -rf "$temp_dir"
+    exit 1
+  fi
+
+  echo "  Verifying checksum..."
+  if ! echo "${pinned_sha256}  ${temp_dir}/exiftool.tar.gz" | shasum -a 256 -c - >/dev/null; then
+    echo "ERROR: SHA-256 mismatch for exiftool ${pinned_version} (expected ${pinned_sha256})"
     rm -rf "$temp_dir"
     exit 1
   fi
@@ -310,18 +322,14 @@ install_exiftool() {
     exit 1
   fi
 
-  # Install to /usr/local/bin (or Homebrew prefix if on Apple Silicon)
+  # exiftool loads its Perl modules from lib/ next to the real script, so keep the whole
+  # distribution and link bin/exiftool to it (exiftool resolves symlinks to find lib/).
   local install_prefix="${HOMEBREW_PREFIX:-/usr/local}"
-  mkdir -p "${install_prefix}/bin"
-
-  # Copy exiftool executable
-  cp "${exiftool_dir}/exiftool" "${install_prefix}/bin/exiftool"
-  chmod +x "${install_prefix}/bin/exiftool"
-
-  # Copy entire lib directory for Perl modules (must be relative to exiftool script location)
-  # exiftool looks for lib/ relative to the script directory
-  mkdir -p "${install_prefix}/bin/lib"
-  cp -r "${exiftool_dir}/lib/"* "${install_prefix}/bin/lib/" 2>/dev/null || true
+  local install_dir="${install_prefix}/opt/exiftool-${pinned_version}"
+  rm -rf "$install_dir"
+  mkdir -p "$(dirname "$install_dir")" "${install_prefix}/bin"
+  mv "$exiftool_dir" "$install_dir"
+  ln -sfn "${install_dir}/exiftool" "${install_prefix}/bin/exiftool"
 
   # Cleanup
   cd - > /dev/null
@@ -353,8 +361,7 @@ install_homebrew_package "mediainfo" "media-info" "${PINNED_MEDIAINFO}" "/usr/lo
 install_homebrew_package "id3v2" "id3v2" "${PINNED_ID3V2}" "/usr/local/bin/id3v2"
 install_homebrew_package "bwfmetaedit" "bwfmetaedit" "${PINNED_BWFMETAEDIT}" "/usr/local/bin/bwfmetaedit"
 
-# Install exiftool via Homebrew on macOS (13.66; exiftool.org may not offer older tarballs)
-install_homebrew_package "exiftool" "exiftool" "${PINNED_EXIFTOOL}" "/usr/local/bin/exiftool"
+install_exiftool "${PINNED_EXIFTOOL}" "${PINNED_EXIFTOOL_SHA256}"
 
 # Install libsndfile (required by soundfile Python package)
 install_homebrew_package "libsndfile" "libsndfile" "${PINNED_LIBSNDFILE}" ""
