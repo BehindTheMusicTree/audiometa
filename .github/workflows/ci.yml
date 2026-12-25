@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   route:
-    uses: BehindTheMusicTree/github-workflows/.github/workflows/pr-route.yml@b6b1f3922b06554dceac5fec7e7e5746b9bf7373 # v6.9.0
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/pr-route.yml@67341094a1f298a4f95da7b6ec695a56239bff75 # v7.0.3
 
   lint:
     uses: BehindTheMusicTree/github-workflows/.github/workflows/python-check.yml@b6b1f3922b06554dceac5fec7e7e5746b9bf7373 # v6.9.0
