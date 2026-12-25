@@ -34,7 +34,7 @@ libsndfile1 = "latest"  # TEST dependency - required by soundfile (used only in 
 # Note: mediainfo (media-info in Homebrew) cannot be pinned - Homebrew installs whatever version
 # is currently in the formula. If CI fails with version mismatch, update this pinned version to
 # match what Homebrew currently provides (check with: brew info media-info).
-mediainfo = "26.10"
+mediainfo = "26.12"
 # Installed from the SourceForge archive: exiftool.org deletes old releases and Homebrew only serves the latest.
 exiftool = { source = "sourceforge", pinned_version = "13.66", sha256 = "be9c8de50a16c122b19737d3793db9c4b8846aaaa6443f75ad358e3b405e3acc" }
 bwfmetaedit = "26.08.1"  # Used in test helpers for RIFF metadata setup
