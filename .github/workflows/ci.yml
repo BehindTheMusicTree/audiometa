@@ -16,15 +16,14 @@ concurrency:
 
 jobs:
   route:
-    uses: BehindTheMusicTree/github-workflows/.github/workflows/pr-route.yml@67341094a1f298a4f95da7b6ec695a56239bff75 # v7.0.3
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/pr-route.yml@c16d7689ce6088b3929d2b9a16f956e4e80a1d40 # v7.0.4
 
   lint:
-    uses: BehindTheMusicTree/github-workflows/.github/workflows/python-check.yml@b6b1f3922b06554dceac5fec7e7e5746b9bf7373 # v6.9.0
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/python-check.yml@c16d7689ce6088b3929d2b9a16f956e4e80a1d40 # v7.0.4
     with:
       target: lint
       runs-on: ubuntu-24.04
       python-version: "3.13"
-      timeout-minutes: 20
       # pwsh and shellcheck for the PowerShell and shell hooks; the apt sources pin noble.
       pre-install-command: |
         echo 'deb http://archive.ubuntu.com/ubuntu noble main universe' | sudo tee /etc/apt/sources.list
@@ -38,13 +37,12 @@ jobs:
   pytest:
     needs: [route]
     if: needs.route.outputs.applicable == 'true'
-    uses: BehindTheMusicTree/github-workflows/.github/workflows/python-check.yml@b6b1f3922b06554dceac5fec7e7e5746b9bf7373 # v6.9.0
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/python-check.yml@c16d7689ce6088b3929d2b9a16f956e4e80a1d40 # v7.0.4
     with:
       target: test
       coverage-artifact: coverage-pytest
       runs-on: ubuntu-24.04
       python-version: "3.13"
-      timeout-minutes: 30
       # python-check.yml checks out without submodules; the fixtures submodule is public.
       pre-install-command: |
         git submodule update --init --depth 1 audiometa/test/assets/shared
@@ -98,7 +96,7 @@ jobs:
   coverage:
     needs: [route, pytest, audio-tests]
     if: needs.route.outputs.applicable == 'true'
-    uses: BehindTheMusicTree/github-workflows/.github/workflows/coverage.yml@b6b1f3922b06554dceac5fec7e7e5746b9bf7373 # v6.9.0
+    uses: BehindTheMusicTree/github-workflows/.github/workflows/coverage.yml@c16d7689ce6088b3929d2b9a16f956e4e80a1d40 # v7.0.4
 
   tests-success:
     name: Tests success
